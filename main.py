@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""news-image-20261205 v1: one image summing up the world news of
-Saturday 5 December 2026, as reported by 08:00 Beijing time.
+"""news-image-20261205 v2: one image summing up the world news of
+Saturday 5 December 2026, as reported by 16:00 UTC (00:00 Beijing,
+6 December). Full-day edition: 3 lead stories + 52 grid stories.
 
 Standard library only. No network access. Deterministic: two runs
 produce byte-identical output.
@@ -495,20 +496,35 @@ ICONS = {
 }
 
 # ------------------------------------------------------------------ stories
-# (icon, headline, summary) -- every story verified as happening or first
-# reported on 5 December 2026, as of 08:00 Beijing time. Sources are
+# (icon, headline, summary) -- every story verified as happening or
+# first reported on 5 December 2026, as of 16:00 UTC. Sources are
 # listed in VERIFICATION.md / README.md.
+# v1 corrections are noted in VERIFICATION.md: 5 v1 stories were
+# dropped (dated 1-3 Dec, not 5 Dec) and 3 were corrected.
+LEADS = [
+    ("fire", "FUJIAN TUNNEL FIRE KILLS 26",
+     "A truck catches fire in a Fujian highway tunnel and traps "
+     "vehicles behind it; 26 people die, most of them bus "
+     "passengers. The driver is detained."),
+    ("plane", "F-16 DOWN NEAR HORMUZ",
+     "A US F-16 goes down near the Strait of Hormuz and its pilot "
+     "is rescued by an unmanned drone boat. Trump says the pilot "
+     "is in good shape."),
+    ("flag", "30 HOSTAGES AT REKO DIQ",
+     "Separatist fighters storm Barrick's Reko Diq copper-gold "
+     "camp, kill five and seize about 30 hostages, including two "
+     "Australians. Troops free 950 people."),
+]
+
 STORIES = [
     ("fire", "BLAST HITS LEBANON TROOPS",
      "Grenade attack wounds three soldiers amid Hezbollah protests."),
-    ("flag", "25 KILLED IN KYIV STRIKES",
-     "Russian attacks hit the capital and damage the German embassy."),
-    ("flag", "MINE ATTACK IN BALOCHISTAN",
-     "Militants hit Barrick gold project and take foreigners hostage."),
+    ("flag", "8 KILLED IN UKRAINE",
+     "Russian attacks kill 8 and injure 59 across Ukraine in a day."),
     ("scale", "BOLTON JAILED 6 MONTHS",
-     "Ex-Trump adviser sentenced over classified documents."),
+     "Ex-Trump adviser gets 6 months plus a $2.25m fine."),
     ("scale", "FORT HOOD EXECUTION OK",
-     "Supreme Court refuses to halt execution of Nidal Hasan."),
+     "Supreme Court clears way for firing-squad execution at 1pm CT."),
     ("bolt", "TRUMP BACKS NVIDIA CHIEF",
      "President defends Jensen Huang after Congress grilling."),
     ("globe", "VANCE TALKS IRAN WITH GULF",
@@ -521,44 +537,34 @@ STORIES = [
      "Germany protests drone hit on its Kyiv embassy."),
     ("coin", "SYRIA REFUSES OLD DEBTS",
      "Damascus will not pay Assad-era debts to Russia, Iran."),
-    ("flag", "HASINA PLANS RETURN HOME",
-     "Ex-PM says she will return to Bangladesh in early December."),
-    ("ballot", "WOMEN'S QUOTA BILL PASSES",
-     "Upper house clears 33% women's quota and new boundaries."),
     ("mic", "MAMATA APOLOGISES",
      "Bengal CM apologises and warns the opposition alliance."),
     ("ballot", "AMARINDER BACK IN CONGRESS",
      "Ex-Punjab CM returns to party, vows a tough poll fight."),
-    ("mic", "MODI HITS OUT AT CONGRESS",
-     "PM says opposition stands exposed over women's quota."),
     ("ballot", "NAIDU WANTS ONE POLL",
      "AP CM urges PM Modi to push one-nation, one-election."),
-    ("scale", "CHINA JAILS US RESEARCHER",
-     "American researcher Min Zin jailed ahead of summit."),
     ("scale", "WONG APPEALS 10-YEAR TERM",
      "Hong Kong activist challenges his ten-year jail term."),
     ("scale", "DUTERTE SLAMS PERSECUTION",
      "Philippine VP attacks impeachment trial as persecution."),
     ("rain", "RAINS FLOOD GAZA CAMPS",
      "Winter downpours worsen life for displaced families."),
-    ("globe", "UN APPEAL FOR $2.8BN",
-     "Appeal targets hunger and famine risk in Horn of Africa."),
+    ("globe", "UN SEEKS $3BN TO FEED 80M",
+     "Food agency asks for nearly $3bn to help 80m people."),
     ("fire", "SAROV FIRE KILLS 5",
      "Blaze at Russia's nuclear research site; no radiation risk."),
     ("plane", "CUBA PROTESTS JET OVERFLIGHT",
      "Havana condemns flagrant airspace violation by jet."),
-    ("coin", "BITCOIN BELOW $50,000",
-     "Crypto slides on encryption-security fears; fear at record low."),
+    ("coin", "BITCOIN CRASH TO $41K",
+     "Falls 14% on Saturday to $41,400, lowest since Aug 2024."),
     ("book", "CHINA MAKES EVERYTHING",
      "Dec 5 issue warns China's factories could become military might."),
     ("coin", "GOLD JUMPS AS CRYPTO SLIDES",
-     "Gold rises as investors seek safety from the crypto slide."),
+     "Gold up to $3,783 as investors flee the crypto slide."),
     ("chart", "OIL FALLS ON STOCKPILES",
-     "US crude eases as stockpiles rise for a fourth week."),
+     "Brent falls to $91.63 as US stockpiles rise a fourth week."),
     ("chart", "INDIA RAISES RATES TO 6%",
      "Central bank lifts repo rate by half a point to tame inflation."),
-    ("book", "ADB AID FOR BANGLADESH",
-     "Package aims to improve quality and access in schools."),
     ("bolt", "REPORT LINKS NVIDIA PARTNER",
      "CBS ties Nvidia partner VSTECS to Chinese state, military."),
     ("crown", "GUKESH HELD TO DRAW",
@@ -579,47 +585,88 @@ STORIES = [
      "NASA shares video of northern lights glowing over Earth."),
     ("satellite", "MAYBE EARLIEST RED DOT",
      "Astronomers report a candidate earliest little red dot galaxy."),
+    ("mic", "WALTZ IS PRESS SECRETARY",
+     "UN envoy Mike Waltz to start as press secretary on Jan 1."),
+    ("flag", "PUTIN TO SKIP G20 SUMMIT",
+     "Putin to skip Florida G20; Lavrov to lead Russian team."),
+    ("chart", "US LOSES 6,000 JOBS",
+     "Economy sheds 6,000 jobs in Nov; jobless rate falls to 4.0%."),
+    ("ship", "23 DEAD OFF TUNISIA",
+     "Boat sinks off Tunisia; 23 dead, including four children."),
+    ("flag", "PAPUA RIOTS KILL 62",
+     "Police put toll at 62 after two days of riots over self-rule."),
+    ("coin", "SAUDI CUTS OIL PRICES",
+     "Aramco cuts Arab Light $1, third monthly cut for Asia buyers."),
+    ("globe", "INDIA-US TRADE TALKS RESUME",
+     "Sitharaman says India-US trade talks have started again."),
+    ("plane", "CUBA LEAFLETS OVER HAVANA",
+     "Plane drops leaflets over Havana calling for elections."),
+    ("scale", "JAPAN BACKS GAY MARRIAGE",
+     "Court recognises overseas same-sex marriages."),
+    ("scale", "HK MODEL MURDER VERDICT",
+     "Ex-husband and in-laws found guilty of model's murder."),
+    ("cross", "VATICAN: NUNS WERE ABUSED",
+     "Vatican report says many nuns were abused by superiors."),
+    ("mic", "LULA CHEERS TRUMP DEFEAT",
+     "Lula says he is very happy at Trump and Netanyahu defeats."),
+    ("film", "KENNEDY CENTER CLOSURE OK",
+     "Judge lets Trump close centre but not demolish it yet."),
+    ("cross", "FLU SURGING ACROSS US",
+     "Flu cases surge across the US after holiday gatherings."),
+    ("chart", "US STOCKS SLIDE $1TN",
+     "AI sell-off wipes about $1tn; S&P falls 1.47% on Friday."),
+    ("flag", "SAUDIS BLAME HOUTHIS",
+     "Riyadh blames Houthis for port attack; missile stopped."),
+    ("bolt", "EU BOOSTS AI CYBER DEFENCE",
+     "Europe calls for stronger cybersecurity against AI threats."),
+    ("flag", "EU WARNS OF WAR CRIMES",
+     "EU says recent Russian attacks could amount to war crimes."),
 ]
 
 # ------------------------------------------------------------------ layout
-COLS, ROWS = 5, 8
+COLS, ROWS = 5, 11
 MARGIN, GUT = 16, 8
 PANEL_W = (W - 2 * MARGIN - (COLS - 1) * GUT) // COLS   # 192
-PANEL_H = 100
-GRID_TOP = 142
+PANEL_H = 64
+GRID_TOP = 236
+LEAD_TOP = 140
+LEAD_H = 88
+LEAD_W = (W - 2 * MARGIN - 2 * GUT) // 3                # 325
 MASTHEAD_BOTTOM = 132
+TOTAL = len(LEADS) + len(STORIES)                       # 55
 
 
 def draw_masthead(cv):
     # Title, then the day in large type, then the as-of line.
     cv.text_centered(12, "THE WORLD IN ONE DAY", 3, INK, bold=True)
     cv.text_centered(44, "SATURDAY 5 DECEMBER 2026", 4, INK, bold=True)
-    asof = "AS OF 5 DEC 2026 - 08:00 BEIJING TIME - %d STORIES" % len(STORIES)
+    asof = "AS OF 5 DEC 2026 - 16:00 UTC - %d STORIES" % TOTAL
     cv.text_centered(88, asof, 2, ACCENT, bold=True)
     cv.hline(MARGIN, 116, W - 2 * MARGIN, INK, 3)
     cv.hline(MARGIN, 122, W - 2 * MARGIN, INK, 1)
 
 
-def draw_panel(cv, px, py, icon, headline, summary):
-    cv.fill_rect(px, py, PANEL_W, PANEL_H, PANEL)
-    cv.rect(px, py, PANEL_W, PANEL_H, BORDER, 1)
-    cv.fill_rect(px, py, PANEL_W, 3, ACCENT)
+def draw_panel(cv, px, py, pw, ph, icon, headline, summary, max_sum):
+    cv.fill_rect(px, py, pw, ph, PANEL)
+    cv.rect(px, py, pw, ph, BORDER, 1)
+    cv.fill_rect(px, py, pw, 3, ACCENT)
     # Headline: up to 2 lines, bold, scale 2.
-    hl = wrap_text(headline, PANEL_W - 16, 2)
+    hl = wrap_text(headline, pw - 16, 2)
     if len(hl) > 2:
         print("OVERFLOW headline needs %d lines: %r" % (len(hl), headline))
         hl = hl[:2]
-    y = py + 12
+    y = py + 5 if ph <= 71 else py + 8
     for ln in hl:
         cv.text(px + 8, y, ln, 2, INK, bold=True)
         y += 15
     # Icon at lower left, summary at lower right.
-    ICONS[icon](cv, px + 8, py + 52)
-    sm = wrap_text(summary, PANEL_W - 46 - 8, 1)
-    if len(sm) > 4:
+    iy = py + 34 if ph <= 71 else py + 40
+    ICONS[icon](cv, px + 8, iy)
+    sm = wrap_text(summary, pw - 46 - 8, 1)
+    if len(sm) > max_sum:
         print("OVERFLOW summary needs %d lines: %r" % (len(sm), summary))
-        sm = sm[:4]
-    y = py + 52
+        sm = sm[:max_sum]
+    y = iy + 1 if ph <= 71 else iy
     for ln in sm:
         cv.text(px + 46, y, ln, 1, BODY)
         y += 9
@@ -628,15 +675,19 @@ def draw_panel(cv, px, py, icon, headline, summary):
 def build_image():
     cv = Canvas(W, H, PAPER)
     draw_masthead(cv)
+    for idx, (icon, headline, summary) in enumerate(LEADS):
+        px = MARGIN + idx * (LEAD_W + GUT)
+        draw_panel(cv, px, LEAD_TOP, LEAD_W, LEAD_H,
+                   icon, headline, summary, 4)
     for idx, (icon, headline, summary) in enumerate(STORIES):
         col = idx % COLS
         row = idx // COLS
         px = MARGIN + col * (PANEL_W + GUT)
-        py = GRID_TOP + row * (PANEL_H + GUT)
-        draw_panel(cv, px, py, icon, headline, summary)
-    footer = "SOURCES: AL JAZEERA - BBC - WSJ - THE HINDU - NDTV - REUTERS - TOI"
-    cv.text_centered(GRID_TOP + ROWS * PANEL_H + (ROWS - 1) * GUT + 8,
-                     footer, 1, RULE)
+        py = GRID_TOP + row * (PANEL_H + 6)
+        draw_panel(cv, px, py, PANEL_W, PANEL_H,
+                   icon, headline, summary, 3)
+    footer = "SOURCES: REUTERS - AP - AFP - AL JAZEERA - BBC - WSJ - THE HINDU"
+    cv.text_centered(1008, footer, 1, RULE)
     return cv
 
 
@@ -646,7 +697,7 @@ def main():
     path = os.path.join(out_dir, "entry.png")
     cv = build_image()
     size = write_png(cv, path)
-    print("wrote %s (%d bytes, %d stories)" % (path, size, len(STORIES)))
+    print("wrote %s (%d bytes, %d stories)" % (path, size, TOTAL))
     return 0
 
 
